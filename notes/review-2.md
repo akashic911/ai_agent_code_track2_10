@@ -45,3 +45,35 @@
 | 참고 | `catalog/shop_views.py:82` | 새 계산은 이후 주문에 적용됩니다. 이미 저장된 주문의 단가와 금액은 그대로입니다. | 코드 수정 대상 아님 |
 
 **저장:** 저는 파일을 만들지 않았습니다. `notes/review-2.md` 저장은 호출한 쪽에서 해야 합니다. 사용자가 요청한 `check.py 2 --label after`를 아직 실행하지 않았다면 그것도 호출한 쪽에서 실행해야 합니다.
+
+---
+
+# 두 번째 리뷰 — `code-review` (범위 `baseline-2...fixed-2`)
+
+「문제 2 담당」의 보고를 메인 대화가 옮겨 적었다.
+
+**결론:** 문제 2는 필수 수정이 없다. Standards와 Spec 두 축 모두 참고 사항만 있다.
+
+커밋은 `01d0256` 하나다. `check.py 2`(측정 없음)는 현재 HEAD에서 실행했다: `[회귀 테스트] 9개 중 9개 통과` · `[재현 테스트] 3개 중 3개 통과` · `test_2_ids.py — 3개 중 3개 통과`. `harness/`와 테스트 폴더는 범위 안에서 바뀌지 않았다. `[범위]`는 `--label` 실행을 하지 않아 확인하지 못했다.
+
+## Standards
+
+**필수 수정:** 없음
+
+| 참고 (판단 사항) | 내용 | 고칠 방법 |
+|---|---|---|
+| `catalog/shop_views.py:7` | 뷰가 `templatetags.member`에서 계산 함수를 가져와 가격 규칙이 템플릿 계층에 있다 | 승인한 추천안대로라 유지. 계산이 늘면 `catalog/pricing.py`로 옮긴다 |
+| `notes/FEATURE_MAP.md:27` | F-PRICING-002의 「코드」 칸에 `discount_rate`가 없다 | 추가한다 |
+| `notes/FEATURE_MAP.md:23,26-32` | `member_price`의 「공용」 표시가 행마다 다르다. 홈처럼 실행하지 않는 화면도 있다 | 표시 기준을 하나로 맞춘다 |
+
+## Spec
+
+**필수 수정:** 없음
+
+- P1: `catalog/templatetags/member.py:23-24`가 일반 등급에 정가를 돌려준다.
+- P2 · P3: 목록 · 상세 · 장바구니 · 주문이 모두 `member_price` 하나를 쓴다(`shop_views.py:17,63,82`, `product_list.html:22`).
+- P4: `templates/partials/header_extra.html:11`이 설정값을 보인다.
+- 제약 1 · 2: 설정 참조는 `member.py:17` 한 곳이고 `0.9` · `10%` 하드코딩이 없다.
+- 제약 3 · 4: 설정값(`bakery/settings.py:69`)과 화면 구성은 그대로다.
+- 요청하지 않은 동작 추가는 없다.
+- 참고: `member.py:23` — `MEMBER_DISCOUNT_RATES["basic"]`을 바꿔도 가격에 반영되지 않는다. P1에는 맞아 고치지 않는다.
