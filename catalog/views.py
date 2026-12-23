@@ -1,9 +1,9 @@
 """본사 화면: 홈과 상품 목록. 상품 상세·회원 등급·장바구니·주문 화면은 shop_views.py에 있다."""
 
-from django.db.models import Count, Q
+from django.db.models import Count, Prefetch, Q
 from django.shortcuts import get_object_or_404, render
 
-from .models import Category, Product, Review, Store
+from .models import Category, Product, Review, Store, open_stocks, visible_reviews
 
 
 def category_nav():
@@ -27,6 +27,12 @@ def home(request):
 def product_list(request):
     """본사 상품 목록. ?category=<slug>로 종류를 고른다. 판매 중지 상품은 보여 주지 않는다(R1)."""
     products = Product.objects.filter(is_active=True).order_by("category__display_order", "name")
+    # 줄마다 쿼리가 나가지 않게 한꺼번에 읽는다. 재고 · 리뷰는 걸러 읽으므로 따로(to_attr) 담는다.
+    products = products.select_related("category").prefetch_related(
+        "ingredients",
+        Prefetch("stocks", queryset=open_stocks(), to_attr="open_stock_rows"),
+        Prefetch("reviews", queryset=visible_reviews(), to_attr="visible_review_rows"),
+    )
     selected = None
     slug = request.GET.get("category")
     if slug:
